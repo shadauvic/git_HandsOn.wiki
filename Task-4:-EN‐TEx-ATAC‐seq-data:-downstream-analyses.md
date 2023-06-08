@@ -73,9 +73,9 @@ done
 ```
 
 ```Shell
-# count promoter stomach
+# count promoter stomach 15029
 wc -l analyses/peaks.analysis/genes.with.peaks.stomach.promoter.txt
-# count promoter sigmoid
+# count promoter sigmoid 14830
 wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.promoter.txt
 ```
 
@@ -114,8 +114,8 @@ done
 ```
 
 ```Shell
-# count gene body stomach
+# count gene body stomach 15795
 wc -l analyses/peaks.analysis/genes.with.peaks.stomach.genebody.txt
-# count  gene body sigmoid
+# count  gene body sigmoid 15534
 wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.genebody.txt
 ```

@@ -5,11 +5,11 @@ We will use these peaks as a starting point to build a catalogue of distal regul
 
 # Question 1
 
-    Task 1: Create a folder regulatory_elements inside epigenomics_uvic. This will be the folder where you store all your subsequent results.
+Task 1: Create a folder regulatory_elements inside epigenomics_uvic. This will be the folder where you store all your subsequent results.
 
 # Question 2
 
-    Task 2: Distal regulatory regions are usually found to be flanked by both H3K27ac and H3K4me1. From your starting catalogue of open regions in each tissue, select those that overlap peaks of H3K27ac AND H3K4me1 in the corresponding tissue. You will get a list of candidate distal regulatory elements for each tissue. How many are they?
+Task 2: Distal regulatory regions are usually found to be flanked by both H3K27ac and H3K4me1. From your starting catalogue of open regions in each tissue, select those that overlap peaks of H3K27ac AND H3K4me1 in the corresponding tissue. You will get a list of candidate distal regulatory elements for each tissue. How many are they?
 
 ```Shell
 
@@ -71,13 +71,34 @@ bedtools intersect -a data/bedfiles/sigmoid_colon.H3K4me1.bed -b data/bedfiles/s
 
 # Question 3
 
-    Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to parse a file based on the value of a specific column, have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.1.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-how-to-navigate-the-portal-and-run-the-chipnf-pipeline#22-how-to-parse-the-metadata-file-to-retrieve-data-of-a-specific-experiment)), and generate a file regulatory.elements.starts.tsv that contains the name of the regulatory region (i.e. the name of the original ATAC-seq peak) and the start (5') coordinate of the region.
+Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to parse a file based on the value of a specific column, have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.1.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-how-to-navigate-the-portal-and-run-the-chipnf-pipeline#22-how-to-parse-the-metadata-file-to-retrieve-data-of-a-specific-experiment)), and generate a file regulatory.elements.starts.tsv that contains the name of the regulatory region (i.e. the name of the original ATAC-seq peak) and the start (5') coordinate of the region.
+
+```Shell
+
+bedtools intersect -a analyses/overlaps.stomach.txt  -b ../ATAC-seq/analyses/peaks.analysis/genes.with.peaks.stomach.genebody.bed -u > analyses/peaks.analysis/overlaps.stomach.genebody.txt
+
+bedtools intersect -a analyses/overlaps.sigmoid_colon.txt  -b ../ATAC-seq/analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.genebody.bed -u > analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.txt
+
+#grep chr1 overlaps.stomach.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
+#grep chr1 overlaps.sigmoid_colon.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
+
+grep chr1  ./analyses/peaks.analysis/overlaps.stomach.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
+grep chr1 ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
+
+```
 
 # Question 4
 
     Task 4: Focus on protein-coding genes located on chromosome 1. From the BED file of gene body coordinates that you generated [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#22-prepare-a-bed-file-with-gene-body-coordinates-of-protein-coding-genes), prepare a tab-separated file called gene.starts.tsv which will store the name of the gene in the first column, and the start coordinate of the gene on the second column (REMEMBER: for genes located on the minus strand, the start coordinate will be at the 3'). Use the command below as a starting point:
 
 awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}'
+
+```Shell
+
+awk '$1=="chr1"' ../ATAC-seq/annotation/gencode.v24.protein.coding.gene.body.bed | awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' >
+gene.starts.tsv
+```
+
 
 # Question 5
 
@@ -95,6 +116,13 @@ You should be getting this result:
 
 ENSG00000187642.9	982093 2093
 
+```Shell
+
+wget -P ../bin/ https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py
+python ../bin/get.distance.py --input gene.starts.tsv --start 980000
+
+```
+
 # Question 6
 
     Task 6. For each regulatory element contained in the file regulatory.elements.starts.tsv, retrieve the closest gene and the distance to the closest gene using the python script you created above. Use the command below as a starting point:
@@ -103,6 +131,54 @@ cat regulatory.elements.starts.tsv | while read element start; do
    python ../bin/get.distance.py ... # to be completed by you; 
 done > regulatoryElements.genes.distances.tsv
 
+```Shell
+
+cat regulatory.elements.starts.tsv | while read element start; do 
+   python ../bin/get.distance.py --input gene.starts.tsv --start $start
+done > regulatoryElements.genes.distances.stomach.tsv
+
+cat regulatory.elements.starts.stomach.tsv | while read element start; do     python ../bin/get.distance.py --input gene.starts.tsv --start $start; done > regulatoryElements.genes.distances.stomach.tsv
+
+cat regulatory.elements.starts.sigmoid_colon.tsv | while read element start; do     python ../bin/get.distance.py --input gene.starts.tsv --start $start; done > regulatoryElements.genes.distances.sigmoid_colon.tsv
+```
+
+
 # Question 7
 
-    Task 7: Use R to compute the mean and the median of the distances stored in regulatoryElements.genes.distances.tsv.
+Task 7: Use R to compute the mean and the median of the distances stored in regulatoryElements.genes.distances.tsv.
+
+```Shell
+cat >> q6.R << 'EOF'
+
+library(data.table)
+
+path <- "/epigenomics_uvic/regulatory_elements/"
+
+sigmoid.file <- "regulatoryElements.genes.distances.sigmoid_colon.tsv"
+stoma.file <- "regulatoryElements.genes.distances.stomach.tsv"
+
+sigmoid.file <- paste0(path, sigmoid.file)
+stoma.file <- paste0(path, stoma.file)
+
+sigmoid.dt <- fread(sigmoid.file)
+stoma.dt <- fread(stoma.file)
+
+colnames(sigmoid.dt) <- c("Gene", "Start", "Distance")
+colnames(stoma.dt) <- c("Gene", "Start", "Distance")
+
+print(paste0("mean sigmoid colon distance: ", round(mean(sigmoid.dt$Distance), 0)))
+print(paste0("mean stomach distance: ", round(mean(stoma.dt$Distance), 0)))
+
+
+
+EOF
+
+R
+install.package("data.table")
+
+root@22e7061bc880:/epigenomics_uvic/regulatory_elements# Rscript q6.R
+```
+
+
+[1] "mean sigmoid colon distance: 141916"
+[1] "mean stomach distance: 140630"

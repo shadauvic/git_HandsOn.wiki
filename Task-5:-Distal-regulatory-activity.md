@@ -45,7 +45,7 @@ md5sum data/bigBed.files/*.bigBed
 ```
 
 ```Shell
-
+#  extract the file name from the meta data for H3K27ac and H3K4me1 regarding sigmoid colon and stomach
 mkdir -p analyses/peaks.analysis
 
 
@@ -61,8 +61,9 @@ grep -E -- "H3K27ac"  metadata.tsv | grep -E -- "sigmoid" | grep GRCh38| grep bi
 grep -E -- "H3K4me1"  metadata.tsv | grep -E -- "sigmoid" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }'  > analyses/peaks.analysis/sigmoid.H3K4me1.peaks.ids.txt
 
 grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $14 }' > analyses/peaks.analysis/all.peaks.txt
+```
 
-
+```Shell
 mkdir data/bedfiles
  
 cut -f1 analyses/peaks.analysis/all.peaks.txt | while read filename; do bigBedToBed data/bigBed.files/*$filename* ./data/bedfiles/$filename.bed ; done 

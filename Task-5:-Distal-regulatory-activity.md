@@ -88,6 +88,14 @@ bedtools intersect -a data/bedfiles/sigmoid_colon.H3K4me1.bed -b data/bedfiles/s
 
 ```
 
+```Shell
+# 174192
+wc -l analyses/overlaps.stomach.txt
+# 230940
+wc -l analyses/overlaps.sigmoid_colon.txt
+```
+
+
 # Question 3
 
 Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to parse a file based on the value of a specific column, have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.1.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-how-to-navigate-the-portal-and-run-the-chipnf-pipeline#22-how-to-parse-the-metadata-file-to-retrieve-data-of-a-specific-experiment)), and generate a file regulatory.elements.starts.tsv that contains the name of the regulatory region (i.e. the name of the original ATAC-seq peak) and the start (5') coordinate of the region.

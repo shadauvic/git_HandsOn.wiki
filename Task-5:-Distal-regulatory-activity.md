@@ -127,7 +127,7 @@ awk '$1=="chr1"' ../ATAC-seq/annotation/gencode.v24.protein.coding.gene.body.bed
 
 # Question 5
 
-    Task 5: Download or copy [this python script](https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py) inside the epigenomics_uvic/bin folder. Have a look at the help page of this script to understand how it works:
+Task 5: Download or copy [this python script](https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py) inside the epigenomics_uvic/bin folder. Have a look at the help page of this script to understand how it works:
 
 python ../bin/get.distance.py -h
 
@@ -205,6 +205,17 @@ install.package("data.table")
 Rscript q6.R
 ```
 
+[1] "mean sigmoid colon distance: 142743"
+[1] "mean stomach distance: 142620"
 
-[1] "mean sigmoid colon distance: 141916"
-[1] "mean stomach distance: 140630"
+```Shell
+# quick check
+apt-get install datamash
+# 142620.1
+cut -f 3  regulatoryElements.genes.distances.stomach.tsv| datamash -R 1 mean 1
+# 142743.2
+cut -f 3  regulatoryElements.genes.distances.sigmoid_colon.tsv | datamash -R 1 mean 1
+```
+
+
+

@@ -52,25 +52,24 @@ grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep
 md5sum data/bigBed.files/*.bigBed
 ```
 
+
 ```Shell
 # download the bedfile related to H3K27ac sigmoid colon
-grep H3K27ac metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K27ac.$filename.bigBed ; done
+grep H3K27ac metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u | awk 'BEGIN{OFS="\t"}{print $1 }'| while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K27ac.$filename.bigBed ; done
 
 # retrieve the bed files related to H3K4me1 sigmoid colon
-grep H3K4me1 metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K4me1.$filename.bigBed ; done
+grep H3K4me1 metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u | awk 'BEGIN{OFS="\t"}{print $1 }'| while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K4me1.$filename.bigBed ; done
 
 # retrieve the bed files related to H3K27ac stomach
-grep H3K27ac metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K27ac.$filename.bigBed ; done
+grep H3K27ac metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K27ac.$filename.bigBed ; done
 
 # retrieve the bed files related to H3K4me1  stomach
-grep H3K4me1 metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K4me1.$filename.bigBed ; done
+grep H3K4me1 metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K4me1.$filename.bigBed ; done
 ```
-
 
 ```Shell
 # convert BidBed to bedfiles
 mkdir data/bedfiles
- 
 cut -f1 analyses/peaks.analysis/all.peaks.txt | while read filename; do bigBedToBed data/bigBed.files/*$filename* ./data/bedfiles/$filename.bed ; done 
 ```
 

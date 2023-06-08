@@ -51,16 +51,15 @@ For each tissue, run an intersection analysis using BEDTools:
 1) report the number of peaks that intersect promoter regions, 
 
 ```Shell
-
 mkdir -p analyses/peaks.analysis
-
+# creating bed files
 grep -F "bigBed_narrowPeak" metadata.tsv |grep -F "pseudoreplicated_peaks" |grep -F "GRCh38" |awk 'BEGIN{FS=OFS="\t"}{print $1, $11, $23}' |sort -k2,2 -k1,1r |sort -k2,2 -u > analyses/bigBed.peaks.ids.txt
-
-
 cut -f1 analyses/bigBed.peaks.ids.txt |while read filename; do   bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed; done
+```
 
+```Shell
 mkdir annotation/
-# promoters
+# retrieving annotation file containing the list of promoters
 wget -P annotation/ "https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/gencode.v24.protein.coding.non.redundant.TSS.bed"
 
 

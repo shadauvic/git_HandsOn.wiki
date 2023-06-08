@@ -74,23 +74,15 @@ cut -f1 analyses/peaks.analysis/all.peaks.txt | while read filename; do bigBedTo
 ```
 
 ```Shell
-#bedtools intersect  -u -a data/bedfiles/ENCFF844XRN.bed data/bedfiles/ENCFF372FFI.bed -b data/bedfiles/ENCFF977LBD.bed data/bedfiles/ENCFF932GIV.bed > overlap.HK.stomach.txt
-
-cd data/bedfiles/
-cat ENCFF844XRN.bed ENCFF372FFI.bed > stomach.H3K4me1.bed
-cat ENCFF977LBD.bed ENCFF932GIV.bed > stomach.H3K27ac.bed
-cat ENCFF487CDU.bed ENCFF724ZOF.bed > sigmoid_colon.H3K4me1.bed
-cat ENCFF872UHN.bed ENCFF683OKQ.bed > sigmoid_colon.H3K27ac.bed
-
-bedtools intersect -a data/bedfiles/stomach.H3K4me1.bed -b data/bedfiles/stomach.H3K27ac.bed > analyses/overlaps.stomach.txt
-bedtools intersect -a data/bedfiles/sigmoid_colon.H3K4me1.bed -b data/bedfiles/sigmoid_colon.H3K27ac.bed > analyses/overlaps.sigmoid_colon.txt
+bedtools intersect -a data/bedfiles/ENCFF872UHN.bed -b data/bedfiles/ENCFF724ZOF.bed > analyses/overlaps.stomach.txt
+bedtools intersect -a data/bedfiles/ENCFF844XRN.bed -b data/bedfiles/ENCFF977LBD.bed > analyses/overlaps.sigmoid_colon.txt
 
 ```
 
 ```Shell
-# 174192
+# 57984
 wc -l analyses/overlaps.stomach.txt
-# 230940
+# 43325
 wc -l analyses/overlaps.sigmoid_colon.txt
 ```
 

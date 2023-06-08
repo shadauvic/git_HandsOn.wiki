@@ -44,16 +44,15 @@ grep bigBed_narrowPeak  metadata.tsv | grep pseudorepl | grep -i grch38|grep sto
 
 For each tissue, run an intersection analysis using BEDTools:
 
-
-
 ## Question 3.1
 
 1) report the number of peaks that intersect promoter regions, 
 
 ```Shell
 mkdir -p analyses/peaks.analysis
-# creating bed files
+# retrieving ATAC-seq file names containing the peaks for sigmoid colon and stomachs
 grep -F "bigBed_narrowPeak" metadata.tsv |grep -F "pseudoreplicated_peaks" |grep -F "GRCh38" |awk 'BEGIN{FS=OFS="\t"}{print $1, $11, $23}' |sort -k2,2 -k1,1r |sort -k2,2 -u > analyses/bigBed.peaks.ids.txt
+# convert big bed to bed files
 cut -f1 analyses/bigBed.peaks.ids.txt |while read filename; do   bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed; done
 ```
 
@@ -61,23 +60,23 @@ cut -f1 analyses/bigBed.peaks.ids.txt |while read filename; do   bigBedToBed dat
 mkdir annotation/
 # retrieving annotation file containing the list of promoters
 wget -P annotation/ "https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/gencode.v24.protein.coding.non.redundant.TSS.bed"
+```
 
-
-# promoter
+```Shell
+# getting the intersect between peak files of sigmoid colon and stomach with the promoter annotation file
 cut -f-2 analyses/bigBed.peaks.ids.txt |\
 while read filename tissue; do 
   bedtools intersect -a annotation/gencode.v24.protein.coding.non.redundant.TSS.bed -b data/bed.files/"$filename".bed -u |\
   cut -f7 |\
   sort -u > analyses/peaks.analysis/genes.with.peaks."$tissue".promoter.txt
 done
+```
 
-
+```Shell
 # count promoter stomach
 wc -l analyses/peaks.analysis/genes.with.peaks.stomach.promoter.txt
 # count promoter sigmoid
 wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.promoter.txt
-
-
 ```
 
 
@@ -86,7 +85,6 @@ wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.promoter.txt
 2) report the number of peaks that fall outside gene coordinates (whole gene body, not just the promoter regions). Hint: have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#51-genes-with-peaks-of-h3k4me3-in-each-tissue) and [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#22-prepare-a-bed-file-with-gene-body-coordinates-of-protein-coding-genes).
 
 ```Shell
-
 # gene body
 wget -P annotation "https://www.encodeproject.org/files/gencode.v24.primary_assembly.annotation/@@download/gencode.v24.primary_assembly.annotation.gtf.gz"
 gzip -d annotation/gencode.v24.primary_assembly.annotation.gtf.gz
@@ -96,8 +94,9 @@ cut -d ";" -f1 |\
 awk 'BEGIN{OFS="\t"}{print $1, $4, $5, $10, 0, $7, $10}' |\
 sed 's/\"//g' |\
 awk 'BEGIN{FS=OFS="\t"}$1!="chrM"{$2=($2-1); print $0}' > annotation/gencode.v24.protein.coding.gene.body.bed
+```
 
-
+```Shell
 # gene body
 cut -f-2 analyses/bigBed.peaks.ids.txt |\
 while read filename tissue; do 
@@ -112,7 +111,9 @@ while read filename tissue; do
   cut -f7 |\
   sort -u > analyses/peaks.analysis/genes.with.peaks."$tissue".genebody.txt
 done
+```
 
+```Shell
 # count gene body stomach
 wc -l analyses/peaks.analysis/genes.with.peaks.stomach.genebody.txt
 # count  gene body sigmoid

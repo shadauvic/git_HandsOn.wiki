@@ -105,12 +105,8 @@ wc -l ./analyses/peaks.analysis/overlaps.stomach.genebody.bed
 Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to parse a file based on the value of a specific column, have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.1.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-how-to-navigate-the-portal-and-run-the-chipnf-pipeline#22-how-to-parse-the-metadata-file-to-retrieve-data-of-a-specific-experiment)), and generate a file regulatory.elements.starts.tsv that contains the name of the regulatory region (i.e. the name of the original ATAC-seq peak) and the start (5') coordinate of the region.
 
 ```Shell
-
-#grep chr1 overlaps.stomach.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
-#grep chr1 overlaps.sigmoid_colon.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
-
-grep chr1  ./analyses/peaks.analysis/overlaps.stomach.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
-grep chr1 ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
+awk '$1=="chr1"' ./analyses/peaks.analysis/overlaps.stomach.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
+awk '$1=="chr1"' ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
 
 ```
 
@@ -142,7 +138,6 @@ You should be getting this result:
 ENSG00000187642.9	982093 2093
 
 ```Shell
-
 wget -P ../bin/ https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py
 python ../bin/get.distance.py --input gene.starts.tsv --start 980000
 
@@ -172,6 +167,7 @@ cat regulatory.elements.starts.sigmoid_colon.tsv | while read element start; do 
 Task 7: Use R to compute the mean and the median of the distances stored in regulatoryElements.genes.distances.tsv.
 
 ```Shell
+# create the R script
 cat >> q6.R << 'EOF'
 
 library(data.table)
@@ -193,27 +189,29 @@ colnames(stoma.dt) <- c("Gene", "Start", "Distance")
 print(paste0("mean sigmoid colon distance: ", round(mean(sigmoid.dt$Distance), 0)))
 print(paste0("mean stomach distance: ", round(mean(stoma.dt$Distance), 0)))
 
-
-
 EOF
+```
 
+```{r}
+#install needed package
 R
 install.package("data.table")
+quit()
 ```
 
 ```Shell
 Rscript q6.R
 ```
 
-[1] "mean sigmoid colon distance: 142743"
-[1] "mean stomach distance: 142620"
+[1] "mean sigmoid colon distance: 34622"
+[1] "mean stomach distance: 43867"
 
 ```Shell
 # quick check
 apt-get install datamash
-# 142620.1
+# 43867.0
 cut -f 3  regulatoryElements.genes.distances.stomach.tsv| datamash -R 1 mean 1
-# 142743.2
+# 34622.2
 cut -f 3  regulatoryElements.genes.distances.sigmoid_colon.tsv | datamash -R 1 mean 1
 ```
 

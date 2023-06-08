@@ -28,28 +28,28 @@ mkdir -p data/bigBed.files
 
 
 ```Shell
-# quick md5sum check
-grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $25 }'
-md5sum data/bigBed.files/*.bigBed
-```
-
-```Shell
 #  extract the file name from the meta data for H3K27ac and H3K4me1 regarding sigmoid colon and stomach
 mkdir -p analyses/peaks.analysis
 
+grep -E -- "H3K27ac"  metadata.tsv | grep -E -- "stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u > analyses/peaks.analysis/stomach.H3K27ac.peaks.ids.txt
 
-grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }'
+grep -E -- "H3K4me1"  metadata.tsv | grep -E -- "stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u > analyses/peaks.analysis/stomach.H3K4me1.peaks.ids.txt
+
+grep -E -- "H3K27ac"  metadata.tsv | grep -E -- "sigmoid" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u > analyses/peaks.analysis/sigmoid.H3K27ac.peaks.ids.txt
+
+grep -E -- "H3K4me1"  metadata.tsv | grep -E -- "sigmoid" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }' | sort -k2,2 -k1,1r  | sort -k2,2 -u > analyses/peaks.analysis/sigmoid.H3K4me1.peaks.ids.txt
+
+cd  analyses/peaks.analysis/
+cat sigmoid.H3K27ac.peaks.ids.txt  sigmoid.H3K4me1.peaks.ids.txt  stomach.H3K27ac.peaks.ids.txt  stomach.H3K4me1.peaks.ids.txt > all.peaks.txt
+cd -
+```
 
 
-grep -E -- "H3K27ac"  metadata.tsv | grep -E -- "stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }'  > analyses/peaks.analysis/stomach.H3K27ac.peaks.ids.txt
 
-grep -E -- "H3K4me1"  metadata.tsv | grep -E -- "stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }'  > analyses/peaks.analysis/stomach.H3K4me1.peaks.ids.txt
-
-grep -E -- "H3K27ac"  metadata.tsv | grep -E -- "sigmoid" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }'  > analyses/peaks.analysis/sigmoid.H3K27ac.peaks.ids.txt
-
-grep -E -- "H3K4me1"  metadata.tsv | grep -E -- "sigmoid" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $23 }'  > analyses/peaks.analysis/sigmoid.H3K4me1.peaks.ids.txt
-
-grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $11, $14 }' > analyses/peaks.analysis/all.peaks.txt
+```Shell
+# quick md5sum check
+grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{FS=OFS="\t"}{print $1, $11, $23}' 
+md5sum data/bigBed.files/*.bigBed
 ```
 
 ```Shell

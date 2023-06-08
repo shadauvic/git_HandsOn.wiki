@@ -1,8 +1,11 @@
-Tasks
-
 # Question 1
 
 Move to folder ATAC-seq, and create folders to store bigBed data files and peaks analyses files. Make sure the files are organized in a consistent way as done for ChIP-seq.
+
+```Shell
+cd epigenomics_uvic/ATAC-seq
+mkdir analyses annotation data
+```
 
 # Question 2
 
@@ -46,15 +49,14 @@ grep bigBed_narrowPeak  metadata.tsv | grep pseudorepl | grep -i grch38|grep sto
 
 # Question 3
 
-For each tissue, run an intersection analysis using BEDTools: report 
-
+For each tissue, run an intersection analysis using BEDTools:
 ## Question 3.1
 
-1) the number of peaks that intersect promoter regions, 
+1) report the number of peaks that intersect promoter regions, 
 
 ## Question 3.2
 
-2) the number of peaks that fall outside gene coordinates (whole gene body, not just the promoter regions). Hint: have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#51-genes-with-peaks-of-h3k4me3-in-each-tissue) and [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#22-prepare-a-bed-file-with-gene-body-coordinates-of-protein-coding-genes).
+2) report the number of peaks that fall outside gene coordinates (whole gene body, not just the promoter regions). Hint: have a look at what we did [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#51-genes-with-peaks-of-h3k4me3-in-each-tissue) and [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#22-prepare-a-bed-file-with-gene-body-coordinates-of-protein-coding-genes).
 
 ```Shell
 

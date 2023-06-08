@@ -86,6 +86,19 @@ wc -l analyses/overlaps.stomach.txt
 wc -l analyses/overlaps.sigmoid_colon.txt
 ```
 
+```Shell
+#overlap with atac-seq
+bedtools intersect  -a analyses/overlaps.sigmoid_colon.txt -b ../ATAC-seq/analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.genebody.bed > analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed
+bedtools intersect  -a analyses/overlaps.stomach.txt -b ../ATAC-seq/analyses/peaks.analysis/genes.with.peaks.stomach.genebody.bed > analyses/peaks.analysis/overlaps.stomach.genebody.bed
+```
+
+```Shell
+# 34185
+wc -l ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed
+# 43521
+wc -l ./analyses/peaks.analysis/overlaps.stomach.genebody.bed
+```
+
 
 # Question 3
 
@@ -93,28 +106,22 @@ Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to 
 
 ```Shell
 
-bedtools intersect -a analyses/overlaps.stomach.txt  -b ../ATAC-seq/analyses/peaks.analysis/genes.with.peaks.stomach.genebody.bed -u > analyses/peaks.analysis/overlaps.stomach.genebody.txt
-
-bedtools intersect -a analyses/overlaps.sigmoid_colon.txt  -b ../ATAC-seq/analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.genebody.bed -u > analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.txt
-
 #grep chr1 overlaps.stomach.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
 #grep chr1 overlaps.sigmoid_colon.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
 
-grep chr1  ./analyses/peaks.analysis/overlaps.stomach.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
-grep chr1 ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.txt | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
+grep chr1  ./analyses/peaks.analysis/overlaps.stomach.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
+grep chr1 ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
 
 ```
 
 # Question 4
 
-    Task 4: Focus on protein-coding genes located on chromosome 1. From the BED file of gene body coordinates that you generated [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#22-prepare-a-bed-file-with-gene-body-coordinates-of-protein-coding-genes), prepare a tab-separated file called gene.starts.tsv which will store the name of the gene in the first column, and the start coordinate of the gene on the second column (REMEMBER: for genes located on the minus strand, the start coordinate will be at the 3'). Use the command below as a starting point:
+Task 4: Focus on protein-coding genes located on chromosome 1. From the BED file of gene body coordinates that you generated [here](https://github.com/bborsari/epigenomics_uvic/wiki/3.2.-EN%E2%80%90TEx-ChIP%E2%80%90seq-data:-downstream-analyses#22-prepare-a-bed-file-with-gene-body-coordinates-of-protein-coding-genes), prepare a tab-separated file called gene.starts.tsv which will store the name of the gene in the first column, and the start coordinate of the gene on the second column (REMEMBER: for genes located on the minus strand, the start coordinate will be at the 3'). Use the command below as a starting point:
 
 awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}'
 
 ```Shell
-
-awk '$1=="chr1"' ../ATAC-seq/annotation/gencode.v24.protein.coding.gene.body.bed | awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' >
-gene.starts.tsv
+awk '$1=="chr1"' ../ATAC-seq/annotation/gencode.v24.protein.coding.gene.body.bed | awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' > gene.starts.tsv
 ```
 
 
@@ -143,17 +150,16 @@ python ../bin/get.distance.py --input gene.starts.tsv --start 980000
 
 # Question 6
 
-    Task 6. For each regulatory element contained in the file regulatory.elements.starts.tsv, retrieve the closest gene and the distance to the closest gene using the python script you created above. Use the command below as a starting point:
+Task 6. For each regulatory element contained in the file regulatory.elements.starts.tsv, retrieve the closest gene and the distance to the closest gene using the python script you created above. Use the command below as a starting point:
 
 cat regulatory.elements.starts.tsv | while read element start; do 
    python ../bin/get.distance.py ... # to be completed by you; 
 done > regulatoryElements.genes.distances.tsv
 
 ```Shell
-
-cat regulatory.elements.starts.tsv | while read element start; do 
-   python ../bin/get.distance.py --input gene.starts.tsv --start $start
-done > regulatoryElements.genes.distances.stomach.tsv
+#cat regulatory.elements.starts.tsv | while read element start; do 
+#   python ../bin/get.distance.py --input gene.starts.tsv --start $start
+#done > regulatoryElements.genes.distances.stomach.tsv
 
 cat regulatory.elements.starts.stomach.tsv | while read element start; do     python ../bin/get.distance.py --input gene.starts.tsv --start $start; done > regulatoryElements.genes.distances.stomach.tsv
 
@@ -193,8 +199,10 @@ EOF
 
 R
 install.package("data.table")
+```
 
-root@22e7061bc880:/epigenomics_uvic/regulatory_elements# Rscript q6.R
+```Shell
+Rscript q6.R
 ```
 
 

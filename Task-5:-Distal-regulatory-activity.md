@@ -22,21 +22,10 @@ How many are they?
 
 ```Shell
 mkdir -p data/bigBed.files
-
+# download meta data
 ../bin/download.metadata.sh "https://www.encodeproject.org/metadata/?replicates.library.biosample.donor.uuid=d370683e-81e7-473f-8475-7716d027849b&status=released&status=submitted&status=in+progress&assay_title=Histone+ChIP-seq&target.label=H3K27ac&target.label=H3K4me1&biosample_ontology.term_name=sigmoid+colon&biosample_ontology.term_name=stomach&type=Experiment"
-
-# download the bedfile related to H3K27ac sigmoid colon
-grep H3K27ac metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K27ac.$filename.bigBed ; done
-
-# retrieve the bed files related to H3K4me1 sigmoid colon
-grep H3K4me1 metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K4me1.$filename.bigBed ; done
-
-# retrieve the bed files related to H3K27ac stomach
-grep H3K27ac metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K27ac.$filename.bigBed ; done
-
-# retrieve the bed files related to H3K4me1  stomach
-grep H3K4me1 metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K4me1.$filename.bigBed ; done
 ```
+
 
 ```Shell
 # quick md5sum check
@@ -64,10 +53,28 @@ grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep
 ```
 
 ```Shell
+# download the bedfile related to H3K27ac sigmoid colon
+grep H3K27ac metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K27ac.$filename.bigBed ; done
+
+# retrieve the bed files related to H3K4me1 sigmoid colon
+grep H3K4me1 metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K4me1.$filename.bigBed ; done
+
+# retrieve the bed files related to H3K27ac stomach
+grep H3K27ac metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K27ac.$filename.bigBed ; done
+
+# retrieve the bed files related to H3K4me1  stomach
+grep H3K4me1 metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K4me1.$filename.bigBed ; done
+```
+
+
+```Shell
+# convert BidBed to bedfiles
 mkdir data/bedfiles
  
 cut -f1 analyses/peaks.analysis/all.peaks.txt | while read filename; do bigBedToBed data/bigBed.files/*$filename* ./data/bedfiles/$filename.bed ; done 
+```
 
+```Shell
 #bedtools intersect  -u -a data/bedfiles/ENCFF844XRN.bed data/bedfiles/ENCFF372FFI.bed -b data/bedfiles/ENCFF977LBD.bed data/bedfiles/ENCFF932GIV.bed > overlap.HK.stomach.txt
 
 cd data/bedfiles/

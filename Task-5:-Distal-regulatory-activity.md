@@ -15,27 +15,36 @@ cd regulatory_elements/
 
 # Question 2
 
-Task 2: Distal regulatory regions are usually found to be flanked by both H3K27ac and H3K4me1. From your starting catalogue of open regions in each tissue, select those that overlap peaks of H3K27ac AND H3K4me1 in the corresponding tissue. You will get a list of candidate distal regulatory elements for each tissue. How many are they?
+Task 2: Distal regulatory regions are usually found to be flanked by both H3K27ac and H3K4me1.  
+From your starting catalogue of open regions in each tissue, select those that overlap peaks of H3K27ac AND H3K4me1 in the corresponding tissue.   
+You will get a list of candidate distal regulatory elements for each tissue.  
+How many are they?
 
 ```Shell
 mkdir -p data/bigBed.files
 
 ../bin/download.metadata.sh "https://www.encodeproject.org/metadata/?replicates.library.biosample.donor.uuid=d370683e-81e7-473f-8475-7716d027849b&status=released&status=submitted&status=in+progress&assay_title=Histone+ChIP-seq&target.label=H3K27ac&target.label=H3K4me1&biosample_ontology.term_name=sigmoid+colon&biosample_ontology.term_name=stomach&type=Experiment"
 
+# download the bedfile related to H3K27ac sigmoid colon
 grep H3K27ac metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K27ac.$filename.bigBed ; done
 
-
+# retrieve the bed files related to H3K4me1 sigmoid colon
 grep H3K4me1 metadata.tsv | grep sigmoid | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/sigmoid.H3K4me1.$filename.bigBed ; done
 
-
+# retrieve the bed files related to H3K27ac stomach
 grep H3K27ac metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K27ac.$filename.bigBed ; done
 
-
+# retrieve the bed files related to H3K4me1  stomach
 grep H3K4me1 metadata.tsv | grep stomach | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1 }' | while read filename; do echo "Filename: '$filename'"; echo "Downloading '$filename'"; wget  "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed" -O data/bigBed.files/stomach.H3K4me1.$filename.bigBed ; done
+```
 
+```Shell
+# quick md5sum check
+grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $1, $25 }'
+md5sum data/bigBed.files/*.bigBed
+```
 
-grep -E -- "H3K27ac|H3K4me1"  metadata.tsv | grep -E -- "sigmoid|stomach" | grep GRCh38| grep bigBed_narrowPeak | grep pseudoreplicated_peaks | awk 'BEGIN{OFS="\t"}{print $25 }'
-
+```Shell
 
 mkdir -p analyses/peaks.analysis
 

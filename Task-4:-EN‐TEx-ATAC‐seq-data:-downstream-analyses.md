@@ -104,13 +104,13 @@ while read filename tissue; do
   sort -u > analyses/peaks.analysis/genes.with.peaks."$tissue".genebody.bed
 done
 
-# gene body
-cut -f-2 analyses/bigBed.peaks.ids.txt |\
-while read filename tissue; do 
-  bedtools intersect -a annotation/gencode.v24.protein.coding.gene.body.bed -b data/bed.files/"$filename".bed -u |\
-  cut -f7 |\
-  sort -u > analyses/peaks.analysis/genes.with.peaks."$tissue".genebody.txt
-done
+# gene body only gene names
+#cut -f-2 analyses/bigBed.peaks.ids.txt |\
+#while read filename tissue; do 
+#  bedtools intersect -a annotation/gencode.v24.protein.coding.gene.body.bed -b data/bed.files/"$filename".bed -u |\
+#  cut -f7 |\
+#  sort -u > analyses/peaks.analysis/genes.with.peaks."$tissue".genebody.txt
+#done
 ```
 
 ```Shell

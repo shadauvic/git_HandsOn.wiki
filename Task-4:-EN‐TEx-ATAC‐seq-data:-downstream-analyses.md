@@ -78,7 +78,8 @@ wc -l analyses/peaks.analysis/genes.with.peaks.stomach.promoter.txt
 # count promoter sigmoid 14830
 wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.promoter.txt
 ```
-
+15029 peaks were found intersecting promoters in stomach.
+14830 peaks were found intersecting promoters in sigmoid colon.
 
 ## Question 3.2
 
@@ -119,3 +120,5 @@ wc -l analyses/peaks.analysis/genes.with.peaks.stomach.genebody.txt
 # count  gene body sigmoid 15534
 wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.genebody.txt
 ```
+15795 peaks were found falling outside gene coordinates in stomach.
+15534 peaks were found falling outside gene coordinates in sigmoid colon. 

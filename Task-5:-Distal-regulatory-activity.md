@@ -98,7 +98,8 @@ wc -l ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed
 # 43521
 wc -l ./analyses/peaks.analysis/overlaps.stomach.genebody.bed
 ```
-
+34185 distal regulatory elements were found in sigmoid colon.
+43521 distal regulatory elements were found in stomach.
 
 # Question 3
 
@@ -107,7 +108,6 @@ Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to 
 ```Shell
 awk '$1=="chr1"' ./analyses/peaks.analysis/overlaps.stomach.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.stomach.tsv
 awk '$1=="chr1"' ./analyses/peaks.analysis/overlaps.sigmoid_colon.genebody.bed | awk '{ print $4, $2 }' > regulatory.elements.starts.sigmoid_colon.tsv
-
 ```
 
 # Question 4
@@ -140,8 +140,8 @@ ENSG00000187642.9	982093 2093
 ```Shell
 wget -P ../bin/ https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py
 python ../bin/get.distance.py --input gene.starts.tsv --start 980000
-
 ```
+
 
 # Question 6
 
@@ -203,8 +203,8 @@ quit()
 Rscript q6.R
 ```
 
-[1] "mean sigmoid colon distance: 34622"
-[1] "mean stomach distance: 43867"
+[1] "mean sigmoid colon distance: 34622"  
+[1] "mean stomach distance: 43867"  
 
 ```Shell
 # quick check
